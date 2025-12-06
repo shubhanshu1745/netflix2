@@ -1,0 +1,390 @@
+server:
+  port: ${SERVER_PORT:9000}
+
+spring:
+  main:
+    web-application-type: reactive  # 🔥 Critical fix (Prevents MVC conflict)
+
+  application:
+    name: api-gateway
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  cloud:
+    gateway:
+      # Global CORS configuration for all routes
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost"
+              - "http://localhost:80"
+              - "http://localhost:8080"
+              - "http://localhost:9000"
+              - "http://localhost:4200"
+              - "http://localhost:4300"
+              - "http://localhost:4400"
+              - "http://frontend"
+              - "http://frontend:80"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+              - X-Idempotency-Key
+            exposedHeaders:
+              - Authorization
+              - X-Trace-Id
+            allowCredentials: true
+            maxAge: 3600
+        add-to-simple-url-handler-mapping: true
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # ---------------------------
+      # Global Filters - No default circuit breaker (applied per-route instead)
+      # ---------------------------
+      default-filters: []
+
+      # ---------------------------
+      # SERVICE ROUTES
+      # ---------------------------
+      routes:
+        # AUTH SERVICE (Public) - No authentication filter, no circuit breaker
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/auth/**
+
+        # USER SERVICE
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/users/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: user-service
+                fallbackUri: forward:/fallback/user
+
+        # VIDEO CATALOG
+        - id: video-catalog-service
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/videos/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: video-catalog-service
+                fallbackUri: forward:/fallback/video
+
+        # VIDEO PROCESSING
+        - id: video-processing-service
+          uri: lb://video-processing-service
+          predicates:
+            - Path=/api/v1/processing/**
+          filters:
+            - AuthenticationFilter
+
+        # STREAMING SERVICE
+        - id: streaming-service
+          uri: lb://streaming-service
+          predicates:
+            - Path=/api/v1/stream/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: streaming-service
+                fallbackUri: forward:/fallback/stream
+
+        # RECOMMENDATION SERVICE
+        - id: recommendation-service
+          uri: lb://recommendation-service
+          predicates:
+            - Path=/api/v1/recommendations/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: recommendation-service
+                fallbackUri: forward:/fallback/recommendation
+
+        # SEARCH SERVICE
+        - id: search-service
+          uri: lb://search-service
+          predicates:
+            - Path=/api/v1/search/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: search-service
+                fallbackUri: forward:/fallback/search
+
+        # SUBSCRIPTION SERVICE
+        - id: subscription-service
+          uri: lb://subscription-service
+          predicates:
+            - Path=/api/v1/subscriptions/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: subscription-service
+                fallbackUri: forward:/fallback/subscription
+
+        # ANALYTICS SERVICE
+        - id: analytics-service
+          uri: lb://analytics-service
+          predicates:
+            - Path=/api/v1/analytics/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: analytics-service
+                fallbackUri: forward:/fallback/analytics
+
+        # NOTIFICATION SERVICE
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: notification-service
+                fallbackUri: forward:/fallback/notification
+
+        # ---------------------------
+        # ADMIN ROUTES
+        # ---------------------------
+        # Admin Auth (Public - login endpoint)
+        - id: admin-auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/admin/auth/**
+
+        # Admin User Management
+        - id: admin-users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/admin/users/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Video Management
+        - id: admin-videos
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/admin/videos/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Category Management
+        - id: admin-categories
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/admin/categories/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Bulk Operations
+        - id: admin-bulk
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/admin/bulk/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Subscription Plans
+        - id: admin-subscriptions
+          uri: lb://subscription-service
+          predicates:
+            - Path=/api/v1/admin/subscription-plans/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Audit Logs
+        - id: admin-audit
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/admin/audit-logs/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Producer Management
+        - id: admin-producers
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/admin/producers/**
+          filters:
+            - AdminAuthFilter
+
+        # Admin Content Review
+        - id: admin-review
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/admin/review/**
+          filters:
+            - AdminAuthFilter
+
+        # ---------------------------
+        # PRODUCER ROUTES
+        # ---------------------------
+        # Producer Auth (Public - login/register)
+        - id: producer-auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/producer/auth/**
+
+        # Producer Videos
+        - id: producer-videos
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/producer/videos/**
+          filters:
+            - ProducerAuthFilter
+
+        # Producer Dashboard/Stats
+        - id: producer-dashboard
+          uri: lb://video-catalog-service
+          predicates:
+            - Path=/api/v1/producer/dashboard/**
+          filters:
+            - ProducerAuthFilter
+
+# ---------------------------
+# EUREKA CONFIG
+# ---------------------------
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_HOST:localhost}:${EUREKA_PORT:8840}/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+
+  instance:
+    prefer-ip-address: true
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    ip-address: ${EUREKA_IP:127.0.0.1}
+
+# ---------------------------
+# JWT
+# ---------------------------
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+
+# ---------------------------
+# RATE LIMIT CONFIG
+# ---------------------------
+rate-limit:
+  requests-per-second: 10
+  window-seconds: 1
+
+# ---------------------------
+# CORS CONFIGURATION
+# ---------------------------
+cors:
+  allowed-origins:
+    - http://localhost
+    - http://localhost:80
+    - http://localhost:4200
+    - http://localhost:4300
+    - http://localhost:4400
+    - http://frontend
+    - http://frontend:80
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - PATCH
+    - OPTIONS
+  allowed-headers:
+    - Authorization
+    - Content-Type
+    - X-Requested-With
+    - X-Idempotency-Key
+  exposed-headers:
+    - Authorization
+    - X-Trace-Id
+  allow-credentials: true
+  max-age: 3600
+
+# ---------------------------
+# ACTUATOR / PROMETHEUS / METRICS / TRACING
+# ---------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: b3  # Use B3 propagation for Brave/Zipkin compatibility
+  zipkin:
+    tracing:
+      endpoint: http://${ZIPKIN_HOST:localhost}:${ZIPKIN_PORT:9411}/api/v2/spans
+
+# ---------------------------
+# LOGGING CONFIGURATION
+# ---------------------------
+logging:
+  level:
+    root: INFO
+    com.netflix: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name:},traceId=%X{traceId},spanId=%X{spanId}] [%thread]"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [${spring.application.name:},traceId=%X{traceId},spanId=%X{spanId}] [%thread] %logger{36} - %msg%n"
+
+# ---------------------------
+# RESILIENCE4J
+# ---------------------------
+resilience4j:
+  circuitbreaker:
+    instances:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      auth-service:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+
+      user-service:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+
+      video-catalog-service:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+
+  timelimiter:
+    instances:
+      default:
+        timeoutDuration: 3s

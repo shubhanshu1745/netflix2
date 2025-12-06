@@ -1,0 +1,31 @@
+# Exclude all markdown files
+*.md
+
+# Build artifacts
+target/
+dist/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node
+node_modules/
+.angular/
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes data
+data/

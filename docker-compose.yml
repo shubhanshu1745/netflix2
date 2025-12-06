@@ -1,0 +1,764 @@
+services:
+
+  # ============================================================
+  # DISCOVERY SERVER (EUREKA)
+  # ============================================================
+  discovery-server:
+    image: eclipse-temurin:17-jdk
+    container_name: discovery-server
+    working_dir: /app
+    volumes:
+      - ./discovery-server/target/discovery-server-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      SPRING_APPLICATION_NAME: discovery-server
+      SERVER_PORT: 8840
+      EUREKA_HOSTNAME: discovery-server
+    ports:
+      - "8840:8840"
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8840/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ============================================================
+  # ZOOKEEPER
+  # ============================================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # KAFKA
+  # ============================================================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,EXTERNAL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 15s
+      timeout: 15s
+      retries: 10
+      start_period: 30s
+
+  # ============================================================
+  # POSTGRES
+  # ============================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_DB: netflix_main
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d netflix_main"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # REDIS
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: [ "redis-server", "--appendonly", "yes" ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # MINIO
+  # ============================================================
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # ELASTICSEARCH
+  # ============================================================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ============================================================
+  # PROMETHEUS
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # GRAFANA
+  # ============================================================
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin123
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # ZIPKIN
+  # ============================================================
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    environment:
+      STORAGE_TYPE: mem
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9411/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # JAEGER
+  # ============================================================
+  jaeger:
+    image: jaegertracing/all-in-one:1.51
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+    networks:
+      - netflix-network
+
+  # ============================================================
+  # === MICROSERVICES (NO PORTS EXPOSED — DYNAMIC PORTS) ===
+  # ============================================================
+
+  api-gateway:
+    image: eclipse-temurin:17-jdk
+    container_name: api-gateway
+    working_dir: /app
+    volumes:
+      - ./api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    ports:
+      - "9000:9000"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: api-gateway
+      EUREKA_IP: api-gateway
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  auth-service:
+    image: eclipse-temurin:17-jdk
+    container_name: auth-service
+    working_dir: /app
+    volumes:
+      - ./auth-service/target/auth-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: auth-service
+      EUREKA_IP: auth-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  user-service:
+    image: eclipse-temurin:17-jdk
+    container_name: user-service
+    working_dir: /app
+    volumes:
+      - ./user-service/target/user-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: user-service
+      EUREKA_IP: user-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  video-catalog-service:
+    image: eclipse-temurin:17-jdk
+    container_name: video-catalog-service
+    working_dir: /app
+    volumes:
+      - ./video-catalog-service/target/video-catalog-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: video-catalog-service
+      EUREKA_IP: video-catalog-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  streaming-service:
+    image: eclipse-temurin:17-jdk
+    container_name: streaming-service
+    working_dir: /app
+    volumes:
+      - ./streaming-service/target/streaming-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: streaming-service
+      EUREKA_IP: streaming-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8085/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  subscription-service:
+    image: eclipse-temurin:17-jdk
+    container_name: subscription-service
+    working_dir: /app
+    volumes:
+      - ./subscription-service/target/subscription-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: subscription-service
+      EUREKA_IP: subscription-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8088/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  recommendation-service:
+    image: eclipse-temurin:17-jdk
+    container_name: recommendation-service
+    working_dir: /app
+    volumes:
+      - ./recommendation-service/target/recommendation-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: recommendation-service
+      EUREKA_IP: recommendation-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8086/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  notification-service:
+    image: eclipse-temurin:17-jdk
+    container_name: notification-service
+    working_dir: /app
+    volumes:
+      - ./notification-service/target/notification-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: notification-service
+      EUREKA_IP: notification-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8090/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  analytics-service:
+    image: eclipse-temurin:17-jdk
+    container_name: analytics-service
+    working_dir: /app
+    volumes:
+      - ./analytics-service/target/analytics-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: analytics-service
+      EUREKA_IP: analytics-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8089/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  search-service:
+    image: eclipse-temurin:17-jdk
+    container_name: search-service
+    working_dir: /app
+    volumes:
+      - ./search-service/target/search-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      ES_HOST: elasticsearch
+      ES_PORT: 9200
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: search-service
+      EUREKA_IP: search-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8087/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  video-processing-service:
+    image: eclipse-temurin:17-jdk
+    container_name: video-processing-service
+    working_dir: /app
+    volumes:
+      - ./video-processing-service/target/video-processing-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      MINIO_HOST: minio
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: admin
+      MINIO_SECRET_KEY: admin12345
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: video-processing-service
+      EUREKA_IP: video-processing-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8084/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  ai-service:
+    image: eclipse-temurin:17-jdk
+    container_name: ai-service
+    working_dir: /app
+    volumes:
+      - ./ai-service/target/ai-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: ai-service
+      EUREKA_IP: ai-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8092/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  admin-monitoring-service:
+    image: eclipse-temurin:17-jdk
+    container_name: admin-monitoring-service
+    working_dir: /app
+    volumes:
+      - ./admin-monitoring-service/target/admin-monitoring-service-0.0.1-SNAPSHOT.jar:/app/app.jar
+    command: [ "java", "-jar", "app.jar" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: netflix_main
+      DB_USER: postgres
+      DB_PASSWORD: 12345678
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_HOST: discovery-server
+      EUREKA_PORT: 8840
+      EUREKA_HOSTNAME: admin-monitoring-service
+      EUREKA_IP: admin-monitoring-service
+      ZIPKIN_HOST: zipkin
+      ZIPKIN_PORT: 9411
+      PROMETHEUS_HOST: prometheus
+      PROMETHEUS_PORT: 9090
+      GRAFANA_HOST: grafana
+      GRAFANA_PORT: 3000
+    networks:
+      - netflix-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8091/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  frontend:
+    build:
+      context: ./netflix-frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - netflix-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+# ============================================================
+# VOLUMES
+# ============================================================
+volumes:
+  zookeeper_data:
+  kafka_data:
+  postgres_data:
+  redis_data:
+  minio_data:
+  elasticsearch_data:
+  prometheus_data:
+  grafana_data:
+
+    # ============================================================
+    # NETWORK
+    # ============================================================
+networks:
+  netflix-network:
+    driver: bridge

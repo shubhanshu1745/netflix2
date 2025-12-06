@@ -1,0 +1,43 @@
+# Test Configuration for API Gateway
+spring:
+  application:
+    name: api-gateway-test
+  main:
+    web-application-type: reactive
+
+# CORS Configuration for Tests
+cors:
+  allowed-origins:
+    - http://localhost:4200
+    - http://localhost:4300
+    - http://localhost:4400
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - PATCH
+    - OPTIONS
+  allowed-headers:
+    - Authorization
+    - Content-Type
+    - X-Requested-With
+    - X-Idempotency-Key
+  exposed-headers:
+    - Authorization
+    - X-Trace-Id
+  allow-credentials: true
+  max-age: 3600
+
+# Disable Eureka for tests
+eureka:
+  client:
+    enabled: false
+
+# JWT for tests
+jwt:
+  secret: test-secret-key-for-testing-purposes-only-404E635266556A586E3272357538782F
+
+logging:
+  level:
+    com.netflix.gateway: DEBUG

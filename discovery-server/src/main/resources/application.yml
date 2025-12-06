@@ -1,0 +1,42 @@
+server:
+  port: ${SERVER_PORT:8840}
+
+spring:
+  application:
+    name: discovery-server
+
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+  client:
+    # Discovery server should not register with itself
+    register-with-eureka: false
+    # Discovery server should not fetch registry from itself
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${EUREKA_HOSTNAME:localhost}:${SERVER_PORT:8840}/eureka/
+  server:
+    # Disable self-preservation mode for development (enables faster eviction)
+    enable-self-preservation: false
+    # Time to wait before sync when registry is empty (0 for immediate)
+    wait-time-in-ms-when-sync-empty: 0
+    # Eviction interval - how often to check for expired instances (5 seconds)
+    eviction-interval-timer-in-ms: 5000
+    # Renewal threshold - percentage of expected renewals to receive
+    renewal-percent-threshold: 0.85
+    # Response cache update interval
+    response-cache-update-interval-ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO

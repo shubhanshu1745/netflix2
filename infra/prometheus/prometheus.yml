@@ -1,0 +1,118 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+rule_files:
+  - '/etc/prometheus/alerts/*.yml'
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['api-gateway:9000']
+        labels:
+          service: 'api-gateway'
+          tier: 'edge'
+
+  - job_name: 'auth-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['auth-service:8081']
+        labels:
+          service: 'auth-service'
+          tier: 'backend'
+
+  - job_name: 'user-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['user-service:8082']
+        labels:
+          service: 'user-service'
+          tier: 'backend'
+
+  - job_name: 'video-catalog-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['video-catalog-service:8083']
+        labels:
+          service: 'video-catalog-service'
+          tier: 'backend'
+
+  - job_name: 'video-processing-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['video-processing-service:8084']
+        labels:
+          service: 'video-processing-service'
+          tier: 'worker'
+
+  - job_name: 'streaming-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['streaming-service:8085']
+        labels:
+          service: 'streaming-service'
+          tier: 'backend'
+
+  - job_name: 'subscription-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['subscription-service:8088']
+        labels:
+          service: 'subscription-service'
+          tier: 'backend'
+
+  - job_name: 'recommendation-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['recommendation-service:8086']
+        labels:
+          service: 'recommendation-service'
+          tier: 'backend'
+
+  - job_name: 'search-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['search-service:8087']
+        labels:
+          service: 'search-service'
+          tier: 'backend'
+
+  - job_name: 'notification-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['notification-service:8090']
+        labels:
+          service: 'notification-service'
+          tier: 'backend'
+
+  - job_name: 'analytics-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['analytics-service:8089']
+        labels:
+          service: 'analytics-service'
+          tier: 'backend'
+
+  - job_name: 'ai-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ai-service:8092']
+        labels:
+          service: 'ai-service'
+          tier: 'backend'
+
+  - job_name: 'admin-monitoring-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['admin-monitoring-service:8091']
+        labels:
+          service: 'admin-monitoring-service'
+          tier: 'backend'

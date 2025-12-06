@@ -1,0 +1,86 @@
+{
+  "settings": {
+    "number_of_shards": 3,
+    "number_of_replicas": 1,
+    "analysis": {
+      "analyzer": {
+        "video_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding", "video_synonyms"]
+        }
+      },
+      "filter": {
+        "video_synonyms": {
+          "type": "synonym",
+          "synonyms": [
+            "movie,film",
+            "tv,television,series,show"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "text",
+        "analyzer": "video_analyzer",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          },
+          "suggest": {
+            "type": "completion"
+          }
+        }
+      },
+      "description": {
+        "type": "text",
+        "analyzer": "standard"
+      },
+      "genres": {
+        "type": "keyword"
+      },
+      "cast": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "releaseYear": {
+        "type": "integer"
+      },
+      "rating": {
+        "type": "float"
+      },
+      "duration": {
+        "type": "integer"
+      },
+      "thumbnailUrl": {
+        "type": "keyword",
+        "index": false
+      },
+      "hlsUrl": {
+        "type": "keyword",
+        "index": false
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "date"
+      },
+      "modifiedAt": {
+        "type": "date"
+      }
+    }
+  }
+}

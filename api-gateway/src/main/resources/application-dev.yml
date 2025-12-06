@@ -1,0 +1,32 @@
+# Development Profile Configuration
+# Requirements: 9.1
+
+# CORS Configuration for Development
+cors:
+  allowed-origins:
+    - http://localhost:4200
+    - http://localhost:4300
+    - http://localhost:4400
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - PATCH
+    - OPTIONS
+  allowed-headers:
+    - Authorization
+    - Content-Type
+    - X-Requested-With
+    - X-Idempotency-Key
+  exposed-headers:
+    - Authorization
+    - X-Trace-Id
+  allow-credentials: true
+  max-age: 3600
+
+# Enhanced logging for development
+logging:
+  level:
+    com.netflix.gateway: DEBUG
+    org.springframework.web.cors: DEBUG

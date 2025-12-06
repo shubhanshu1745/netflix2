@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: ai-service
+  profiles:
+    active: dev
+
+server:
+  port: 8092
+  servlet:
+    context-path: /
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_HOST:localhost}:${EUREKA_PORT:8840}/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: ${EUREKA_HOSTNAME:localhost}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://${ZIPKIN_HOST:localhost}:${ZIPKIN_PORT:9411}/api/v2/spans
+
+logging:
+  level:
+    root: INFO
+    com.netflix: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name:},traceId=%X{traceId},spanId=%X{spanId}] [%thread]"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [${spring.application.name:},traceId=%X{traceId},spanId=%X{spanId}] [%thread] %logger{36} - %msg%n"
+
+huggingface:
+  api-key: ${HUGGINGFACE_API_KEY:your-huggingface-api-key-here}
+  endpoint: https://api-inference.huggingface.co/models
+  timeout: 30
+  use-real-api: true

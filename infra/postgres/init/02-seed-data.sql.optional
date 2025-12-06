@@ -1,0 +1,212 @@
+-- Netflix Clone - Seed Data
+-- Run after schemas are created
+
+-- ============================================
+-- VIDEO CATALOG DATA
+-- ============================================
+
+-- Insert sample videos into video_schema.videos
+INSERT INTO video_schema.videos (id, title, description, release_year, duration, thumbnail_url, hls_url, genres, cast, rating, view_count, active, created_at, modified_at, version)
+VALUES
+-- Action Movies
+('550e8400-e29b-41d4-a716-446655440001', 'The Dark Knight', 'When the menace known as the Joker wreaks havoc on Gotham, Batman must accept one of the greatest psychological and physical tests.', 2008, 9120, 'https://picsum.photos/seed/dark-knight/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Crime", "Drama"]', '["Christian Bale", "Heath Ledger", "Aaron Eckhart"]', 9.0, 15000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440002', 'Inception', 'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.', 2010, 8880, 'https://picsum.photos/seed/inception/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Sci-Fi", "Thriller"]', '["Leonardo DiCaprio", "Joseph Gordon-Levitt", "Elliot Page"]', 8.8, 12000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440003', 'The Matrix', 'A computer hacker learns about the true nature of reality and his role in the war against its controllers.', 1999, 8160, 'https://picsum.photos/seed/matrix/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Sci-Fi"]', '["Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss"]', 8.7, 18000, true, NOW(), NOW(), 0),
+
+-- Drama
+('550e8400-e29b-41d4-a716-446655440004', 'The Shawshank Redemption', 'Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.', 1994, 8520, 'https://picsum.photos/seed/shawshank/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Drama"]', '["Tim Robbins", "Morgan Freeman"]', 9.3, 25000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440005', 'Forrest Gump', 'The presidencies of Kennedy and Johnson, the Vietnam War, and other events unfold from the perspective of an Alabama man.', 1994, 8520, 'https://picsum.photos/seed/forrest/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Drama", "Romance"]', '["Tom Hanks", "Robin Wright", "Gary Sinise"]', 8.8, 20000, true, NOW(), NOW(), 0),
+
+-- Sci-Fi
+('550e8400-e29b-41d4-a716-446655440006', 'Interstellar', 'A team of explorers travel through a wormhole in space in an attempt to ensure humanitys survival.', 2014, 10140, 'https://picsum.photos/seed/interstellar/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Sci-Fi", "Adventure", "Drama"]', '["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"]', 8.6, 14000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440007', 'Blade Runner 2049', 'Young Blade Runner Ks discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard.', 2017, 9840, 'https://picsum.photos/seed/bladerunner/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Sci-Fi", "Drama", "Mystery"]', '["Ryan Gosling", "Harrison Ford", "Ana de Armas"]', 8.0, 8000, true, NOW(), NOW(), 0),
+
+-- Comedy
+('550e8400-e29b-41d4-a716-446655440008', 'The Grand Budapest Hotel', 'A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.', 2014, 5940, 'https://picsum.photos/seed/budapest/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Comedy", "Adventure", "Crime"]', '["Ralph Fiennes", "F. Murray Abraham", "Mathieu Amalric"]', 8.1, 6000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440009', 'Superbad', 'Two co-dependent high school seniors are forced to deal with separation anxiety after their plan to stage a booze-soaked party goes awry.', 2007, 6720, 'https://picsum.photos/seed/superbad/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Comedy"]', '["Jonah Hill", "Michael Cera", "Christopher Mintz-Plasse"]', 7.6, 9000, true, NOW(), NOW(), 0),
+
+-- Horror
+('550e8400-e29b-41d4-a716-446655440010', 'Get Out', 'A young African-American visits his white girlfriends parents for the weekend, where his simmering uneasiness about their reception of him eventually reaches a boiling point.', 2017, 6240, 'https://picsum.photos/seed/getout/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Horror", "Mystery", "Thriller"]', '["Daniel Kaluuya", "Allison Williams", "Bradley Whitford"]', 7.7, 11000, true, NOW(), NOW(), 0),
+
+-- Thriller
+('550e8400-e29b-41d4-a716-446655440011', 'Parasite', 'Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.', 2019, 7920, 'https://picsum.photos/seed/parasite/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Thriller", "Drama", "Comedy"]', '["Song Kang-ho", "Lee Sun-kyun", "Cho Yeo-jeong"]', 8.5, 16000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440012', 'Gone Girl', 'With his wifes disappearance having become the focus of an intense media circus, a man sees the spotlight turned on him.', 2014, 8940, 'https://picsum.photos/seed/gonegirl/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Thriller", "Drama", "Mystery"]', '["Ben Affleck", "Rosamund Pike", "Neil Patrick Harris"]', 8.1, 10000, true, NOW(), NOW(), 0),
+
+-- Animation
+('550e8400-e29b-41d4-a716-446655440013', 'Spider-Man: Into the Spider-Verse', 'Teen Miles Morales becomes the Spider-Man of his universe and must join with five spider-powered individuals to stop a threat.', 2018, 6960, 'https://picsum.photos/seed/spiderverse/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Animation", "Action", "Adventure"]', '["Shameik Moore", "Jake Johnson", "Hailee Steinfeld"]', 8.4, 13000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440014', 'Coco', 'Aspiring musician Miguel enters the Land of the Dead to find his great-great-grandfather, a legendary singer.', 2017, 6300, 'https://picsum.photos/seed/coco/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Animation", "Adventure", "Family"]', '["Anthony Gonzalez", "Gael García Bernal", "Benjamin Bratt"]', 8.4, 14000, true, NOW(), NOW(), 0),
+
+-- Documentary
+('550e8400-e29b-41d4-a716-446655440015', 'Planet Earth II', 'David Attenborough returns to present this breathtaking documentary showcasing life on Planet Earth.', 2016, 18000, 'https://picsum.photos/seed/planetearth/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Documentary", "Nature"]', '["David Attenborough"]', 9.5, 22000, true, NOW(), NOW(), 0),
+
+-- More Action Movies
+('550e8400-e29b-41d4-a716-446655440016', 'John Wick', 'An ex-hitman comes out of retirement to track down the gangsters that killed his dog and took everything from him.', 2014, 6060, 'https://picsum.photos/seed/johnwick/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Thriller"]', '["Keanu Reeves", "Michael Nyqvist", "Alfie Allen"]', 7.4, 17000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440017', 'Mad Max: Fury Road', 'In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland.', 2015, 7200, 'https://picsum.photos/seed/madmax/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Adventure", "Sci-Fi"]', '["Tom Hardy", "Charlize Theron", "Nicholas Hoult"]', 8.1, 19000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440018', 'Gladiator', 'A former Roman General sets out to exact vengeance against the corrupt emperor who murdered his family.', 2000, 9300, 'https://picsum.photos/seed/gladiator/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Action", "Adventure", "Drama"]', '["Russell Crowe", "Joaquin Phoenix", "Connie Nielsen"]', 8.5, 21000, true, NOW(), NOW(), 0),
+
+-- More Sci-Fi
+('550e8400-e29b-41d4-a716-446655440019', 'Arrival', 'A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear around the world.', 2016, 6960, 'https://picsum.photos/seed/arrival/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Sci-Fi", "Drama", "Mystery"]', '["Amy Adams", "Jeremy Renner", "Forest Whitaker"]', 7.9, 11000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440020', 'Dune', 'A noble family becomes embroiled in a war for control over the galaxys most valuable asset while its heir becomes troubled by visions of a dark future.', 2021, 9360, 'https://picsum.photos/seed/dune/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Sci-Fi", "Adventure", "Drama"]', '["Timothée Chalamet", "Rebecca Ferguson", "Oscar Isaac"]', 8.0, 23000, true, NOW(), NOW(), 0),
+
+-- More Drama
+('550e8400-e29b-41d4-a716-446655440021', 'The Godfather', 'The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son.', 1972, 10500, 'https://picsum.photos/seed/godfather/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Drama", "Crime"]', '["Marlon Brando", "Al Pacino", "James Caan"]', 9.2, 28000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440022', 'Schindlers List', 'In German-occupied Poland during World War II, industrialist Oskar Schindler gradually becomes concerned for his Jewish workforce.', 1993, 11700, 'https://picsum.photos/seed/schindler/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Drama", "History"]', '["Liam Neeson", "Ralph Fiennes", "Ben Kingsley"]', 9.0, 19000, true, NOW(), NOW(), 0),
+
+-- More Comedy
+('550e8400-e29b-41d4-a716-446655440023', 'The Hangover', 'Three buddies wake up from a bachelor party in Las Vegas with no memory of the previous night and the bachelor missing.', 2009, 6000, 'https://picsum.photos/seed/hangover/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Comedy"]', '["Bradley Cooper", "Ed Helms", "Zach Galifianakis"]', 7.7, 16000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440024', 'Bridesmaids', 'Competition between the maid of honor and a bridesmaid over who is the brides best friend threatens to upend the life of an idealistic woman.', 2011, 7500, 'https://picsum.photos/seed/bridesmaids/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Comedy", "Romance"]', '["Kristen Wiig", "Maya Rudolph", "Rose Byrne"]', 6.8, 8000, true, NOW(), NOW(), 0),
+
+-- More Thriller
+('550e8400-e29b-41d4-a716-446655440025', 'Se7en', 'Two detectives hunt a serial killer who uses the seven deadly sins as his motives.', 1995, 7620, 'https://picsum.photos/seed/se7en/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Thriller", "Crime", "Mystery"]', '["Morgan Freeman", "Brad Pitt", "Kevin Spacey"]', 8.6, 20000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440026', 'Zodiac', 'In the late 1960s, a San Francisco cartoonist becomes an amateur detective obsessed with tracking down the Zodiac Killer.', 2007, 9480, 'https://picsum.photos/seed/zodiac/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Thriller", "Crime", "Drama"]', '["Jake Gyllenhaal", "Robert Downey Jr.", "Mark Ruffalo"]', 7.7, 9000, true, NOW(), NOW(), 0),
+
+-- More Horror
+('550e8400-e29b-41d4-a716-446655440027', 'A Quiet Place', 'In a post-apocalyptic world, a family is forced to live in silence while hiding from monsters with ultra-sensitive hearing.', 2018, 5400, 'https://picsum.photos/seed/quietplace/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Horror", "Drama", "Sci-Fi"]', '["Emily Blunt", "John Krasinski", "Millicent Simmonds"]', 7.5, 14000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440028', 'Hereditary', 'A grieving family is haunted by tragic and disturbing occurrences after the death of their secretive grandmother.', 2018, 7620, 'https://picsum.photos/seed/hereditary/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Horror", "Drama", "Mystery"]', '["Toni Collette", "Milly Shapiro", "Gabriel Byrne"]', 7.3, 10000, true, NOW(), NOW(), 0),
+
+-- More Animation
+('550e8400-e29b-41d4-a716-446655440029', 'Spirited Away', 'During her familys move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.', 2001, 7500, 'https://picsum.photos/seed/spiritedaway/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Animation", "Adventure", "Family"]', '["Rumi Hiiragi", "Miyu Irino", "Mari Natsuki"]', 8.6, 18000, true, NOW(), NOW(), 0),
+
+('550e8400-e29b-41d4-a716-446655440030', 'The Incredibles', 'A family of undercover superheroes tries to live the quiet suburban life, but are forced into action to save the world.', 2004, 6900, 'https://picsum.photos/seed/incredibles/400/600', 'http://localhost:9100/hls-videos/sample/master.m3u8', '["Animation", "Action", "Adventure"]', '["Craig T. Nelson", "Holly Hunter", "Samuel L. Jackson"]', 8.0, 15000, true, NOW(), NOW(), 0);
+
+-- ============================================
+-- CATEGORIES/GENRES
+-- ============================================
+
+INSERT INTO video_schema.categories (id, name, description, created_at)
+VALUES
+('cat-001', 'Action', 'High-octane action movies', NOW()),
+('cat-002', 'Comedy', 'Laugh-out-loud comedies', NOW()),
+('cat-003', 'Drama', 'Compelling dramatic stories', NOW()),
+('cat-004', 'Sci-Fi', 'Science fiction adventures', NOW()),
+('cat-005', 'Horror', 'Scary and thrilling horror', NOW()),
+('cat-006', 'Thriller', 'Edge-of-your-seat thrillers', NOW()),
+('cat-007', 'Animation', 'Animated features', NOW()),
+('cat-008', 'Documentary', 'Real-world documentaries', NOW()),
+('cat-009', 'Romance', 'Love stories', NOW()),
+('cat-010', 'Adventure', 'Epic adventures', NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- SUBSCRIPTION PLANS
+-- ============================================
+
+INSERT INTO subscription_schema.subscription_plans (id, name, price, max_quality, max_streams, features)
+VALUES
+('plan-basic', 'Basic', 8.99, '480p', 1, '["Watch on 1 device", "SD quality", "Download on 1 device"]'),
+('plan-standard', 'Standard', 13.99, '1080p', 2, '["Watch on 2 devices", "Full HD quality", "Download on 2 devices"]'),
+('plan-premium', 'Premium', 17.99, '4K', 4, '["Watch on 4 devices", "Ultra HD + HDR", "Download on 6 devices", "Netflix Spatial Audio"]')
+ON CONFLICT DO NOTHING;
+
+-- Log completion
+DO $$
+BEGIN
+    RAISE NOTICE 'Seed data inserted successfully';
+END $$;
+
+-- ============================================
+-- SAMPLE USER PROFILES (for testing)
+-- ============================================
+
+-- Note: Users are created via auth-service registration
+-- These are user profiles that link to auth users
+
+INSERT INTO user_schema.user_profiles (id, user_id, name, avatar_url, preferences, created_at, version)
+VALUES
+('profile-001', 'test-user-001', 'Test User', 'https://i.pravatar.cc/150?img=3', '{"language": "en", "maturityRating": "TV-MA", "autoplayNext": true}', NOW(), 0),
+('profile-002', 'test-user-002', 'Demo User', 'https://i.pravatar.cc/150?img=5', '{"language": "en", "maturityRating": "PG-13", "autoplayNext": true}', NOW(), 0)
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- SAMPLE WATCHLIST ITEMS
+-- ============================================
+
+INSERT INTO user_schema.watchlist (id, user_id, video_id, added_at)
+VALUES
+('wl-001', 'test-user-001', '550e8400-e29b-41d4-a716-446655440001', NOW()),
+('wl-002', 'test-user-001', '550e8400-e29b-41d4-a716-446655440004', NOW()),
+('wl-003', 'test-user-001', '550e8400-e29b-41d4-a716-446655440006', NOW()),
+('wl-004', 'test-user-002', '550e8400-e29b-41d4-a716-446655440002', NOW()),
+('wl-005', 'test-user-002', '550e8400-e29b-41d4-a716-446655440011', NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- SAMPLE VIEWING HISTORY
+-- ============================================
+
+INSERT INTO user_schema.viewing_history (id, user_id, video_id, duration, completion_pct, watched_at)
+VALUES
+('vh-001', 'test-user-001', '550e8400-e29b-41d4-a716-446655440001', 5400, 60, NOW() - INTERVAL '2 days'),
+('vh-002', 'test-user-001', '550e8400-e29b-41d4-a716-446655440003', 8160, 100, NOW() - INTERVAL '1 day'),
+('vh-003', 'test-user-001', '550e8400-e29b-41d4-a716-446655440005', 3000, 35, NOW() - INTERVAL '3 hours'),
+('vh-004', 'test-user-002', '550e8400-e29b-41d4-a716-446655440002', 8880, 100, NOW() - INTERVAL '5 days'),
+('vh-005', 'test-user-002', '550e8400-e29b-41d4-a716-446655440010', 6240, 100, NOW() - INTERVAL '2 days')
+ON CONFLICT DO NOTHING;
+
+
+-- ============================================
+-- ADMIN USERS
+-- ============================================
+-- Password for all admin users: Admin123! (BCrypt hashed)
+-- Hash: $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO
+
+INSERT INTO auth_schema.admin_users (id, email, password_hash, name, role, permissions, last_login, created_at, active)
+VALUES
+-- Super Admin - Full access to all features
+('admin-001', 'admin@netflix.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO', 'Super Admin', 'SUPER_ADMIN', 
+ '["VIDEO_READ", "VIDEO_CREATE", "VIDEO_UPDATE", "VIDEO_DELETE", "USER_READ", "USER_UPDATE", "USER_SUSPEND", "USER_DELETE", "CATEGORY_READ", "CATEGORY_CREATE", "CATEGORY_UPDATE", "CATEGORY_DELETE", "SUBSCRIPTION_READ", "SUBSCRIPTION_CREATE", "SUBSCRIPTION_UPDATE", "SUBSCRIPTION_DELETE", "ANALYTICS_READ", "AUDIT_READ", "AUDIT_EXPORT", "PRODUCER_READ", "PRODUCER_CREATE", "PRODUCER_VERIFY", "PRODUCER_SUSPEND", "CONTENT_REVIEW_READ", "CONTENT_REVIEW_APPROVE", "CONTENT_REVIEW_REJECT", "BULK_OPERATIONS"]',
+ NOW(), NOW(), true),
+
+-- Content Moderator - Video and category management only
+('admin-002', 'moderator@netflix.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO', 'Content Moderator', 'CONTENT_MODERATOR',
+ '["VIDEO_READ", "VIDEO_CREATE", "VIDEO_UPDATE", "CATEGORY_READ", "CATEGORY_CREATE", "CATEGORY_UPDATE", "CONTENT_REVIEW_READ", "CONTENT_REVIEW_APPROVE", "CONTENT_REVIEW_REJECT", "PRODUCER_READ"]',
+ NOW(), NOW(), true)
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- CONTENT PRODUCERS
+-- ============================================
+-- Password for all producers: Producer123! (BCrypt hashed)
+-- Hash: $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO
+
+INSERT INTO auth_schema.content_producers (id, email, password_hash, name, company_name, website, description, status, verified_at, verified_by, created_at, last_active)
+VALUES
+-- Verified Producer - Can upload content
+('producer-001', 'producer@example.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO', 'Demo Producer', 'Demo Productions', 'https://demo-productions.com', 'A demo content producer for testing purposes', 'VERIFIED', NOW(), 'admin-001', NOW() - INTERVAL '30 days', NOW()),
+
+-- Pending Producer - Awaiting verification
+('producer-002', 'pending@example.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsS3/r/7HfFJFgJ7rO', 'Pending Producer', 'Pending Studios', 'https://pending-studios.com', 'A pending content producer awaiting verification', 'PENDING', NULL, NULL, NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days')
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- SAMPLE PRODUCER VIDEO SUBMISSIONS
+-- ============================================
+
+INSERT INTO video_schema.producer_video_submissions (id, producer_id, video_id, status, submitted_at, reviewed_at, reviewed_by, rejection_reason)
+VALUES
+-- Published submission from verified producer
+('submission-001', 'producer-001', '550e8400-e29b-41d4-a716-446655440001', 'PUBLISHED', NOW() - INTERVAL '20 days', NOW() - INTERVAL '19 days', 'admin-001', NULL),
+
+-- Pending submission awaiting review
+('submission-002', 'producer-001', '550e8400-e29b-41d4-a716-446655440002', 'PENDING_REVIEW', NOW() - INTERVAL '2 days', NULL, NULL, NULL)
+ON CONFLICT DO NOTHING;
+
+-- Log completion
+DO $
+BEGIN
+    RAISE NOTICE 'Admin and Producer seed data inserted successfully';
+END $;
